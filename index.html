@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mix Aura — Creative Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Space+Grotesk:wght@300;400;500;600&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #050508;
+    --deep: #0a0a14;
+    --purple-dark: #1a0a2e;
+    --purple-mid: #3d1a6e;
+    --purple: #7b2fff;
+    --purple-light: #a855f7;
+    --purple-glow: #c084fc;
+    --violet: #8b5cf6;
+    --white: #f8f4ff;
+    --muted: rgba(248,244,255,0.5);
+    --font-en: 'Cormorant Garamond', serif;
+    --font-en-body: 'Space Grotesk', sans-serif;
+    --font-ar: 'Cairo', sans-serif;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-en-body);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  body.ar {
+    font-family: var(--font-ar);
+    direction: rtl;
+  }
+  body.ar .en-only { display: none !important; }
+  body:not(.ar) .ar-only { display: none !important; }
+
+  /* CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--purple);
+    border-radius: 50%;
+    position: fixed; pointer-events: none;
+    z-index: 9999; mix-blend-mode: exclusion;
+    transition: transform 0.15s ease;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    width: 40px; height: 40px;
+    border: 1px solid var(--purple-light);
+    border-radius: 50%;
+    position: fixed; pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.4s ease, width 0.3s, height 0.3s;
+    transform: translate(-50%, -50%);
+    opacity: 0.6;
+  }
+  .cursor-ring.expand { width: 70px; height: 70px; opacity: 0.3; }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content:'';
+    position: fixed; inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events:none; z-index:1000; opacity:0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top:0; left:0; right:0;
+    z-index: 500;
+    padding: 24px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(5,5,8,0.95) 0%, transparent 100%);
+    backdrop-filter: blur(2px);
+  }
+  .logo {
+    font-family: var(--font-en);
+    font-size: 28px; font-weight: 700;
+    letter-spacing: 3px;
+    background: linear-gradient(135deg, var(--purple-glow), var(--white));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 40px; align-items: center; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content:''; position:absolute; bottom:-4px; left:0; width:0; height:1px;
+    background: var(--purple); transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { width:100%; }
+
+  .lang-toggle {
+    background: transparent;
+    border: 1px solid rgba(123,47,255,0.4);
+    color: var(--purple-light);
+    padding: 8px 20px;
+    border-radius: 30px;
+    cursor: none;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    font-family: var(--font-en-body);
+  }
+  .lang-toggle:hover {
+    background: rgba(123,47,255,0.15);
+    border-color: var(--purple);
+    box-shadow: 0 0 20px rgba(123,47,255,0.3);
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    text-align: center;
+  }
+
+  .hero-bg {
+    position: absolute; inset:0;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(61,26,110,0.4) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 20% 80%, rgba(123,47,255,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 40% at 80% 20%, rgba(139,92,246,0.1) 0%, transparent 60%);
+  }
+
+  /* Animated grid */
+  .hero-grid {
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(123,47,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(123,47,255,0.05) 1px, transparent 1px);
+    background-size: 80px 80px;
+    animation: gridScroll 20s linear infinite;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+  @keyframes gridScroll {
+    from { transform: translateY(0); }
+    to { transform: translateY(80px); }
+  }
+
+  /* Floating orbs */
+  .orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(60px); pointer-events: none;
+    animation: orbFloat 8s ease-in-out infinite;
+  }
+  .orb-1 { width:400px; height:400px; background: rgba(123,47,255,0.2); top:-100px; left:-100px; animation-delay:0s; }
+  .orb-2 { width:300px; height:300px; background: rgba(168,85,247,0.15); bottom:-50px; right:-50px; animation-delay:-3s; }
+  .orb-3 { width:200px; height:200px; background: rgba(192,132,252,0.1); top:50%; left:60%; animation-delay:-5s; }
+  @keyframes orbFloat {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(30px,-30px) scale(1.05); }
+    66% { transform: translate(-20px,20px) scale(0.95); }
+  }
+
+  .hero-content { position: relative; z-index:10; max-width: 900px; }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--purple-light);
+    border: 1px solid rgba(168,85,247,0.4);
+    padding: 6px 20px; border-radius: 20px;
+    margin-bottom: 40px;
+    animation: fadeInUp 1s ease both;
+    background: rgba(168,85,247,0.05);
+  }
+
+  .hero-title {
+    font-family: var(--font-en);
+    font-size: clamp(70px, 10vw, 130px);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -2px;
+    margin-bottom: 30px;
+    animation: fadeInUp 1s ease 0.2s both;
+  }
+  .hero-title .line-1 { display: block; }
+  .hero-title .line-2 {
+    display: block;
+    background: linear-gradient(135deg, var(--purple) 0%, var(--purple-glow) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    position: relative;
+  }
+  .hero-title .line-2::after {
+    content: attr(data-text);
+    position: absolute; left:0; top:0;
+    background: linear-gradient(135deg, var(--purple) 0%, var(--purple-glow) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: blur(30px); opacity: 0.5;
+    z-index: -1;
+  }
+
+  body.ar .hero-title {
+    font-family: var(--font-ar);
+    font-size: clamp(50px, 7vw, 100px);
+    letter-spacing: 0;
+  }
+
+  .hero-sub {
+    font-size: 18px; color: var(--muted);
+    max-width: 500px; margin: 0 auto 60px;
+    line-height: 1.7;
+    animation: fadeInUp 1s ease 0.4s both;
+    font-weight: 300;
+  }
+
+  .hero-cta {
+    display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;
+    animation: fadeInUp 1s ease 0.6s both;
+  }
+
+  .btn-primary {
+    padding: 16px 40px;
+    background: linear-gradient(135deg, var(--purple-mid), var(--purple));
+    color: var(--white);
+    border: none; border-radius: 4px;
+    font-size: 14px; letter-spacing: 2px; text-transform: uppercase;
+    cursor: none; text-decoration: none;
+    position: relative; overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    font-family: var(--font-en-body);
+  }
+  .btn-primary::before {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(135deg, var(--purple), var(--purple-glow));
+    opacity:0; transition: opacity 0.3s;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 20px 60px rgba(123,47,255,0.4); }
+  .btn-primary:hover::before { opacity:1; }
+  .btn-primary span { position:relative; z-index:1; }
+
+  .btn-outline {
+    padding: 16px 40px;
+    background: transparent;
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 4px;
+    font-size: 14px; letter-spacing: 2px; text-transform: uppercase;
+    cursor: none; text-decoration: none;
+    transition: all 0.3s;
+    font-family: var(--font-en-body);
+  }
+  .btn-outline:hover {
+    border-color: var(--purple-light);
+    color: var(--purple-light);
+    box-shadow: 0 0 30px rgba(168,85,247,0.15);
+  }
+
+  /* Scroll indicator */
+  .scroll-indicator {
+    position: absolute; bottom: 40px; left:50%; transform: translateX(-50%);
+    animation: fadeInUp 1s ease 1s both;
+  }
+  .scroll-indicator .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, transparent, var(--purple));
+    margin: 0 auto 8px;
+    animation: scrollPulse 2s ease infinite;
+  }
+  .scroll-indicator span {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); display: block; text-align:center;
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity:0.3; transform: scaleY(1); }
+    50% { opacity:1; transform: scaleY(1.2); }
+  }
+
+  /* SECTIONS */
+  section { position: relative; }
+
+  .section-label {
+    font-size: 10px; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--purple-light); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 15px;
+  }
+  .section-label::before {
+    content:''; width: 40px; height: 1px; background: var(--purple);
+  }
+  body.ar .section-label::before { display: none; }
+  body.ar .section-label::after {
+    content:''; width: 40px; height: 1px; background: var(--purple);
+  }
+
+  .section-title {
+    font-family: var(--font-en);
+    font-size: clamp(40px, 5vw, 70px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -1px;
+  }
+  body.ar .section-title {
+    font-family: var(--font-ar);
+    letter-spacing: 0;
+    font-size: clamp(32px, 4vw, 56px);
+  }
+
+  /* SERVICES */
+  #services {
+    padding: 140px 60px;
+    max-width: 1400px; margin: 0 auto;
+  }
+
+  .services-header { margin-bottom: 80px; }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+  }
+
+  .service-card {
+    background: rgba(10,10,20,0.8);
+    border: 1px solid rgba(123,47,255,0.1);
+    padding: 50px 30px;
+    position: relative; overflow: hidden;
+    transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    cursor: none;
+  }
+  .service-card::before {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(135deg, rgba(123,47,255,0.08) 0%, transparent 60%);
+    opacity:0; transition: opacity 0.4s;
+  }
+  .service-card::after {
+    content:''; position:absolute;
+    bottom:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, transparent, var(--purple), transparent);
+    transform: scaleX(0); transition: transform 0.5s;
+  }
+  .service-card:hover { transform: translateY(-8px); border-color: rgba(123,47,255,0.3); }
+  .service-card:hover::before { opacity:1; }
+  .service-card:hover::after { transform: scaleX(1); }
+
+  .service-num {
+    font-size: 11px; letter-spacing: 3px; color: var(--purple-light);
+    margin-bottom: 40px; opacity: 0.6;
+  }
+
+  .service-icon {
+    width: 50px; height: 50px; margin-bottom: 30px;
+    position: relative;
+  }
+  .service-icon svg { width:100%; height:100%; }
+
+  .service-name {
+    font-family: var(--font-en);
+    font-size: 22px; font-weight: 600;
+    margin-bottom: 15px;
+    line-height: 1.2;
+  }
+  body.ar .service-name { font-family: var(--font-ar); }
+
+  .service-desc {
+    font-size: 13px; color: var(--muted);
+    line-height: 1.7; font-weight: 300;
+  }
+
+  .service-glow {
+    position:absolute; width:200px; height:200px;
+    background: radial-gradient(circle, rgba(123,47,255,0.15) 0%, transparent 70%);
+    bottom:-100px; right:-100px;
+    transition: all 0.5s;
+  }
+  .service-card:hover .service-glow { transform: scale(1.5); opacity:0.8; }
+
+  /* PACKAGES */
+  #packages {
+    padding: 140px 60px;
+    background: linear-gradient(to bottom, transparent, rgba(26,10,46,0.3), transparent);
+    position: relative; overflow: hidden;
+  }
+  #packages::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(61,26,110,0.2) 0%, transparent 70%);
+  }
+
+  .packages-inner { max-width: 1200px; margin: 0 auto; position:relative; }
+  .packages-header { text-align: center; margin-bottom: 80px; }
+  .packages-header .section-label { justify-content: center; }
+  .packages-header .section-label::before { display:none; }
+
+  .packages-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .package-card {
+    border: 1px solid rgba(123,47,255,0.15);
+    border-radius: 8px;
+    padding: 50px 40px;
+    position: relative; overflow: hidden;
+    background: rgba(10,10,20,0.9);
+    transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    cursor: none;
+  }
+  .package-card:hover { transform: translateY(-10px); border-color: rgba(123,47,255,0.4); }
+
+  .package-card.featured {
+    border-color: rgba(123,47,255,0.5);
+    background: linear-gradient(135deg, rgba(26,10,46,0.95) 0%, rgba(10,10,20,0.95) 100%);
+    transform: scale(1.03);
+  }
+  .package-card.featured:hover { transform: scale(1.03) translateY(-10px); }
+
+  .featured-badge {
+    position: absolute; top:24px; right:24px;
+    background: linear-gradient(135deg, var(--purple-mid), var(--purple));
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 20px;
+  }
+  body.ar .featured-badge { right:auto; left:24px; }
+
+  .package-glow {
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse at top, rgba(123,47,255,0.15) 0%, transparent 70%);
+    pointer-events:none;
+  }
+
+  .package-name {
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--purple-light); margin-bottom: 30px;
+  }
+
+  .package-price {
+    font-family: var(--font-en);
+    font-size: 56px; font-weight: 700;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--white), var(--purple-glow));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  body.ar .package-price { font-family: var(--font-ar); }
+
+  .package-currency {
+    font-size: 13px; color: var(--muted); margin-bottom: 40px;
+    letter-spacing: 1px;
+  }
+
+  .package-old-price {
+    font-size: 20px; color: var(--muted);
+    text-decoration: line-through;
+    font-family: var(--font-en);
+    margin-bottom: 4px;
+  }
+
+  .package-divider {
+    height: 1px; background: rgba(123,47,255,0.2);
+    margin-bottom: 35px;
+  }
+
+  .package-features { list-style: none; margin-bottom: 50px; }
+  .package-features li {
+    font-size: 14px; color: var(--muted);
+    padding: 10px 0;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    line-height: 1.5;
+  }
+  .package-features li:last-child { border-bottom: none; }
+  .check {
+    width: 18px; height: 18px;
+    background: rgba(123,47,255,0.2);
+    border: 1px solid rgba(123,47,255,0.4);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: var(--purple-light);
+    font-size: 10px;
+  }
+
+  /* STATS */
+  .stats-bar {
+    padding: 80px 60px;
+    background: rgba(10,10,20,0.8);
+    border-top: 1px solid rgba(123,47,255,0.1);
+    border-bottom: 1px solid rgba(123,47,255,0.1);
+  }
+  .stats-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 40px; text-align: center;
+  }
+  .stat-num {
+    font-family: var(--font-en);
+    font-size: 56px; font-weight: 700;
+    background: linear-gradient(135deg, var(--purple), var(--purple-glow));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+  .stat-label { font-size: 13px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+
+  /* WHY US */
+  #why {
+    padding: 140px 60px;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .why-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    margin-top: 80px;
+  }
+  .why-visual {
+    position: relative; height: 500px;
+  }
+  .why-visual-inner {
+    position: absolute; inset:0;
+    border: 1px solid rgba(123,47,255,0.2);
+    border-radius: 4px;
+    background: rgba(10,10,20,0.8);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .rotating-ring {
+    width: 300px; height: 300px;
+    border: 1px solid rgba(123,47,255,0.3);
+    border-radius: 50%;
+    position: absolute;
+    animation: spin 20s linear infinite;
+  }
+  .rotating-ring::before {
+    content:''; position:absolute;
+    width:12px; height:12px;
+    background: var(--purple);
+    border-radius: 50%;
+    top:-6px; left:50%;
+    transform: translateX(-50%);
+    box-shadow: 0 0 20px var(--purple);
+  }
+  .rotating-ring-2 {
+    width: 200px; height: 200px;
+    border: 1px solid rgba(168,85,247,0.2);
+    animation: spin 12s linear infinite reverse;
+  }
+  .rotating-ring-3 {
+    width: 150px; height: 150px;
+    border: 1px solid rgba(192,132,252,0.15);
+    animation: spin 8s linear infinite;
+  }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .center-logo-visual {
+    font-family: var(--font-en);
+    font-size: 20px; font-weight: 700;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, var(--purple-glow), var(--white));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    z-index: 1;
+    text-shadow: none;
+  }
+
+  .why-list { list-style: none; }
+  .why-item {
+    padding: 30px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex; gap: 25px; align-items: flex-start;
+  }
+  .why-item-icon {
+    width: 44px; height: 44px; flex-shrink:0;
+    background: rgba(123,47,255,0.1);
+    border: 1px solid rgba(123,47,255,0.3);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    transition: all 0.3s;
+  }
+  .why-item:hover .why-item-icon {
+    background: rgba(123,47,255,0.2);
+    box-shadow: 0 0 20px rgba(123,47,255,0.2);
+  }
+  .why-item-title {
+    font-size: 16px; font-weight: 500; margin-bottom: 8px;
+  }
+  .why-item-desc { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  /* CTA SECTION */
+  #contact {
+    padding: 140px 60px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  #contact::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(61,26,110,0.35) 0%, transparent 70%);
+  }
+  .contact-inner { max-width: 700px; margin: 0 auto; position: relative; }
+  .contact-title {
+    font-family: var(--font-en);
+    font-size: clamp(40px, 5vw, 70px);
+    font-weight: 700; margin-bottom: 25px;
+    line-height: 1.05;
+    letter-spacing: -1px;
+  }
+  body.ar .contact-title { font-family: var(--font-ar); letter-spacing:0; }
+  .contact-sub { font-size: 17px; color: var(--muted); margin-bottom: 50px; line-height:1.7; }
+  .contact-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+  /* FOOTER */
+  footer {
+    padding: 50px 60px;
+    border-top: 1px solid rgba(123,47,255,0.1);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 20px;
+  }
+  .footer-logo {
+    font-family: var(--font-en);
+    font-size: 22px; font-weight: 700; letter-spacing: 3px;
+    background: linear-gradient(135deg, var(--purple-glow), var(--white));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .footer-copy { font-size: 13px; color: var(--muted); }
+
+  /* ANIMATIONS */
+  @keyframes fadeInUp {
+    from { opacity:0; transform: translateY(30px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity:0; transform: translateY(40px);
+    transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .reveal.visible { opacity:1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* OFFER RIBBON */
+  .offer-ribbon {
+    position: absolute; top: -1px; left: -1px; right: -1px;
+    background: linear-gradient(90deg, var(--purple-mid), var(--purple));
+    text-align: center; padding: 10px;
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    font-weight: 600;
+  }
+  .offer-ribbon.has-ribbon { padding-top: 60px !important; }
+
+  .package-card.offer-card { padding-top: 70px; }
+
+  /* PARTICLES */
+  .particles { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .particle {
+    position:absolute; width:2px; height:2px;
+    background: var(--purple-light);
+    border-radius:50%;
+    animation: particleFloat linear infinite;
+    opacity:0;
+  }
+  @keyframes particleFloat {
+    0% { opacity:0; transform: translateY(100vh) translateX(0); }
+    10% { opacity:0.6; }
+    90% { opacity:0.3; }
+    100% { opacity:0; transform: translateY(-100px) translateX(50px); }
+  }
+
+  /* Mobile */
+  @media (max-width: 1100px) {
+    .services-grid { grid-template-columns: repeat(3, 1fr); }
+    .packages-grid { grid-template-columns: 1fr; max-width: 500px; margin: 0 auto; }
+    .package-card.featured { transform: scale(1); }
+    .package-card.featured:hover { transform: translateY(-10px); }
+  }
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display:none; }
+    #services, #packages, #why, #contact { padding: 80px 24px; }
+    .services-grid { grid-template-columns: 1fr 1fr; }
+    .why-grid { grid-template-columns: 1fr; }
+    .why-visual { display:none; }
+    .stats-inner { grid-template-columns: 1fr 1fr; }
+    footer { padding: 40px 24px; flex-direction:column; text-align:center; }
+    .stats-bar { padding: 60px 24px; }
+  }
+  @media (max-width: 500px) {
+    .services-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">MIX AURA</a>
+  <div class="nav-links">
+    <a href="#services" class="en-only">Services</a>
+    <a href="#services" class="ar-only">خدماتنا</a>
+    <a href="#packages" class="en-only">Packages</a>
+    <a href="#packages" class="ar-only">الباقات</a>
+    <a href="#why" class="en-only">Why Us</a>
+    <a href="#why" class="ar-only">لماذا نحن</a>
+    <a href="#contact" class="en-only">Contact</a>
+    <a href="#contact" class="ar-only">تواصل</a>
+    <button class="lang-toggle" id="langBtn">عربي / EN</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Particles -->
+  <div class="particles" id="particles"></div>
+
+  <div class="hero-content">
+    <div class="hero-tag en-only">✦ Creative Studio — Egypt</div>
+    <div class="hero-tag ar-only">✦ استوديو إبداعي — مصر</div>
+
+    <h1 class="hero-title">
+      <span class="line-1 en-only">We Create</span>
+      <span class="line-1 ar-only">نصنع</span>
+      <span class="line-2 en-only" data-text="Visual Aura">Visual Aura</span>
+      <span class="line-2 ar-only" data-text="الأثر البصري">الأثر البصري</span>
+    </h1>
+
+    <p class="hero-sub en-only">
+      Photography, video editing, graphic design, web development, and media buying — all under one creative roof.
+    </p>
+    <p class="hero-sub ar-only">
+      تصوير، مونتاج، جرافيك ديزاين، تصميم مواقع، وميديا باينج — كل ده تحت سقف إبداعي واحد.
+    </p>
+
+    <div class="hero-cta">
+      <a href="#packages" class="btn-primary"><span class="en-only">Explore Packages</span><span class="ar-only">استكشف الباقات</span></a>
+      <a href="#services" class="btn-outline"><span class="en-only">Our Services</span><span class="ar-only">خدماتنا</span></a>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span class="en-only">Scroll</span>
+    <span class="ar-only">تمرير</span>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="reveal">
+      <div class="stat-num" data-target="200">0</div>
+      <div class="stat-label en-only">Projects Done</div>
+      <div class="stat-label ar-only">مشروع منجز</div>
+    </div>
+    <div class="reveal reveal-delay-1">
+      <div class="stat-num" data-target="80">0</div>
+      <div class="stat-label en-only">Happy Clients</div>
+      <div class="stat-label ar-only">عميل راضٍ</div>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <div class="stat-num" data-target="5">0</div>
+      <div class="stat-label en-only">Years Experience</div>
+      <div class="stat-label ar-only">سنوات خبرة</div>
+    </div>
+    <div class="reveal reveal-delay-3">
+      <div class="stat-num" data-target="100">0</div>
+      <div class="stat-label en-only">% Satisfaction</div>
+      <div class="stat-label ar-only">% رضا العملاء</div>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header reveal">
+    <div class="section-label en-only">What We Do</div>
+    <div class="section-label ar-only">ماذا نقدم</div>
+    <h2 class="section-title en-only">Our Services</h2>
+    <h2 class="section-title ar-only">خدماتنا</h2>
+  </div>
+
+  <div class="services-grid">
+    <!-- Photography -->
+    <div class="service-card reveal">
+      <div class="service-num">01</div>
+      <div class="service-icon">
+        <svg viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="5" y="15" width="40" height="28" rx="3" stroke="#a855f7" stroke-width="1.5"/>
+          <circle cx="25" cy="29" r="8" stroke="#a855f7" stroke-width="1.5"/>
+          <circle cx="25" cy="29" r="4" fill="rgba(168,85,247,0.2)" stroke="#c084fc" stroke-width="1"/>
+          <path d="M18 15L20 9H30L32 15" stroke="#a855f7" stroke-width="1.5"/>
+          <circle cx="38" cy="22" r="2" fill="#7b2fff"/>
+        </svg>
+      </div>
+      <h3 class="service-name en-only">Photography</h3>
+      <h3 class="service-name ar-only">التصوير</h3>
+      <p class="service-desc en-only">Professional photography that tells your brand story with stunning visual impact.</p>
+      <p class="service-desc ar-only">تصوير احترافي يحكي قصة علامتك التجارية بتأثير بصري رائع.</p>
+      <div class="service-glow"></div>
+    </div>
+
+    <!-- Video Editing -->
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-num">02</div>
+      <div class="service-icon">
+        <svg viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="5" y="10" width="30" height="24" rx="3" stroke="#a855f7" stroke-width="1.5"/>
+          <path d="M35 18L45 13V37L35 32V18Z" stroke="#a855f7" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M15 18L22 22L15 26V18Z" fill="rgba(168,85,247,0.3)" stroke="#c084fc" stroke-width="1"/>
+          <line x1="5" y1="38" x2="35" y2="38" stroke="#a855f7" stroke-width="1.5" opacity="0.5"/>
+          <line x1="10" y1="42" x2="20" y2="42" stroke="#7b2fff" stroke-width="1.5"/>
+          <line x1="22" y1="42" x2="30" y2="42" stroke="#7b2fff" stroke-width="1.5" opacity="0.5"/>
+        </svg>
+      </div>
+      <h3 class="service-name en-only">Video Editing</h3>
+      <h3 class="service-name ar-only">المونتاج</h3>
+      <p class="service-desc en-only">Cinematic editing that transforms raw footage into compelling visual stories.</p>
+      <p class="service-desc ar-only">مونتاج سينمائي يحول اللقطات الخام إلى قصص بصرية آسرة.</p>
+      <div class="service-glow"></div>
+    </div>
+
+    <!-- Graphic Design -->
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-num">03</div>
+      <div class="service-icon">
+        <svg viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="25" cy="25" r="18" stroke="#a855f7" stroke-width="1.5"/>
+          <path d="M25 7 L43 25 L25 43 L7 25 Z" stroke="#7b2fff" stroke-width="1" opacity="0.4"/>
+          <circle cx="25" cy="25" r="8" fill="rgba(123,47,255,0.15)" stroke="#c084fc" stroke-width="1"/>
+          <circle cx="25" cy="25" r="3" fill="#a855f7"/>
+        </svg>
+      </div>
+      <h3 class="service-name en-only">Graphic Design</h3>
+      <h3 class="service-name ar-only">الجرافيك ديزاين</h3>
+      <p class="service-desc en-only">Bold, distinctive visual identities and designs that leave a lasting impression.</p>
+      <p class="service-desc ar-only">هويات بصرية جريئة ومميزة وتصاميم تترك انطباعاً دائماً.</p>
+      <div class="service-glow"></div>
+    </div>
+
+    <!-- Web Design -->
+    <div class="service-card reveal reveal-delay-3">
+      <div class="service-num">04</div>
+      <div class="service-icon">
+        <svg viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="5" y="8" width="40" height="30" rx="3" stroke="#a855f7" stroke-width="1.5"/>
+          <line x1="5" y1="16" x2="45" y2="16" stroke="#a855f7" stroke-width="1.5" opacity="0.5"/>
+          <circle cx="11" cy="12" r="2" fill="#7b2fff"/>
+          <circle cx="17" cy="12" r="2" fill="#a855f7" opacity="0.5"/>
+          <circle cx="23" cy="12" r="2" fill="#c084fc" opacity="0.3"/>
+          <rect x="10" y="21" width="12" height="12" rx="2" fill="rgba(123,47,255,0.2)" stroke="#7b2fff" stroke-width="1"/>
+          <line x1="27" y1="22" x2="39" y2="22" stroke="#a855f7" stroke-width="1" opacity="0.6"/>
+          <line x1="27" y1="27" x2="35" y2="27" stroke="#a855f7" stroke-width="1" opacity="0.4"/>
+          <line x1="27" y1="32" x2="37" y2="32" stroke="#a855f7" stroke-width="1" opacity="0.3"/>
+          <line x1="18" y1="38" x2="32" y2="38" stroke="#7b2fff" stroke-width="2"/>
+          <line x1="25" y1="38" x2="25" y2="44" stroke="#7b2fff" stroke-width="2"/>
+        </svg>
+      </div>
+      <h3 class="service-name en-only">Web Design</h3>
+      <h3 class="service-name ar-only">تصميم المواقع</h3>
+      <p class="service-desc en-only">Custom websites that combine stunning aesthetics with seamless functionality.</p>
+      <p class="service-desc ar-only">مواقع مخصصة تجمع بين جماليات رائعة وأداء سلس.</p>
+      <div class="service-glow"></div>
+    </div>
+
+    <!-- Media Buying -->
+    <div class="service-card reveal reveal-delay-4">
+      <div class="service-num">05</div>
+      <div class="service-icon">
+        <svg viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5 35 L15 22 L22 28 L32 14 L45 20" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="15" cy="22" r="3" fill="rgba(123,47,255,0.3)" stroke="#a855f7" stroke-width="1"/>
+          <circle cx="22" cy="28" r="3" fill="rgba(123,47,255,0.3)" stroke="#a855f7" stroke-width="1"/>
+          <circle cx="32" cy="14" r="3" fill="rgba(123,47,255,0.3)" stroke="#a855f7" stroke-width="1"/>
+          <circle cx="45" cy="20" r="3" fill="#7b2fff" stroke="#c084fc" stroke-width="1"/>
+          <path d="M42 17 L45 20 L42 23" stroke="#c084fc" stroke-width="1" stroke-linecap="round"/>
+          <line x1="5" y1="42" x2="45" y2="42" stroke="#a855f7" stroke-width="1" opacity="0.3"/>
+        </svg>
+      </div>
+      <h3 class="service-name en-only">Media Buying</h3>
+      <h3 class="service-name ar-only">الميديا باينج</h3>
+      <p class="service-desc en-only">Strategic ad placements that maximize your reach and return on investment.</p>
+      <p class="service-desc ar-only">إعلانات استراتيجية تعظّم وصولك وعائد استثمارك.</p>
+      <div class="service-glow"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PACKAGES -->
+<section id="packages">
+  <div class="packages-inner">
+    <div class="packages-header reveal">
+      <div class="section-label en-only">Pricing</div>
+      <div class="section-label ar-only">الأسعار</div>
+      <h2 class="section-title en-only">Choose Your Package</h2>
+      <h2 class="section-title ar-only">اختر باقتك</h2>
+    </div>
+
+    <div class="packages-grid">
+
+      <!-- Package 2: Standard -->
+      <div class="package-card reveal">
+        <div class="package-glow"></div>
+        <div class="package-name en-only">Standard Package</div>
+        <div class="package-name ar-only">الباقة الأساسية</div>
+        <div class="package-price">10,000</div>
+        <div class="package-currency en-only">Egyptian Pounds</div>
+        <div class="package-currency ar-only">جنيه مصري</div>
+        <div class="package-divider"></div>
+        <ul class="package-features">
+          <li><span class="check">✓</span><span class="en-only">10 Professional Photos</span><span class="ar-only">10 صورة احترافية</span></li>
+          <li><span class="check">✓</span><span class="en-only">5 Edited Videos</span><span class="ar-only">5 فيديوهات مونتاج</span></li>
+          <li><span class="check">✓</span><span class="en-only">Professional delivery</span><span class="ar-only">تسليم احترافي</span></li>
+          <li><span class="check">✓</span><span class="en-only">Full rights to content</span><span class="ar-only">حقوق كاملة على المحتوى</span></li>
+        </ul>
+        <a href="#contact" class="btn-outline" style="display:block; text-align:center;">
+          <span class="en-only">Get Started</span>
+          <span class="ar-only">ابدأ الآن</span>
+        </a>
+      </div>
+
+      <!-- Package 1: Full (Featured) -->
+      <div class="package-card featured reveal reveal-delay-1">
+        <div class="featured-badge en-only">⭐ Best Value</div>
+        <div class="featured-badge ar-only">⭐ الأفضل</div>
+        <div class="package-glow"></div>
+        <div class="package-name en-only">Full Package</div>
+        <div class="package-name ar-only">الباقة الكاملة</div>
+        <div class="package-price">25,000</div>
+        <div class="package-currency en-only">Egyptian Pounds</div>
+        <div class="package-currency ar-only">جنيه مصري</div>
+        <div class="package-divider"></div>
+        <ul class="package-features">
+          <li><span class="check">✓</span><span class="en-only">10 Professional Photos</span><span class="ar-only">10 صورة احترافية</span></li>
+          <li><span class="check">✓</span><span class="en-only">5 Edited Videos</span><span class="ar-only">5 فيديوهات مونتاج</span></li>
+          <li><span class="check">✓</span><span class="en-only">Custom Website Design</span><span class="ar-only">تصميم موقع مخصص</span></li>
+          <li><span class="check">✓</span><span class="en-only">Full development & launch</span><span class="ar-only">تطوير وإطلاق كامل</span></li>
+          <li><span class="check">✓</span><span class="en-only">Post-launch support</span><span class="ar-only">دعم ما بعد الإطلاق</span></li>
+          <li><span class="check">✓</span><span class="en-only">Full content rights</span><span class="ar-only">حقوق كاملة على المحتوى</span></li>
+        </ul>
+        <a href="#contact" class="btn-primary" style="display:block; text-align:center;">
+          <span><span class="en-only">Get Started</span><span class="ar-only">ابدأ الآن</span></span>
+        </a>
+      </div>
+
+      <!-- Package 3: Offer -->
+      <div class="package-card offer-card reveal reveal-delay-2" style="padding-top:70px; position:relative;">
+        <div class="offer-ribbon">
+          <span class="en-only">🔥 Limited Offer — Save 20%</span>
+          <span class="ar-only">🔥 عرض محدود — وفّر 20%</span>
+        </div>
+        <div class="package-glow"></div>
+        <div class="package-name en-only">Special Offer</div>
+        <div class="package-name ar-only">العرض الخاص</div>
+        <div class="package-old-price en-only">10,000 EGP</div>
+        <div class="package-old-price ar-only">١٠,٠٠٠ جنيه</div>
+        <div class="package-price">8,000</div>
+        <div class="package-currency en-only">Egyptian Pounds</div>
+        <div class="package-currency ar-only">جنيه مصري</div>
+        <div class="package-divider"></div>
+        <ul class="package-features">
+          <li><span class="check">✓</span><span class="en-only">10 Professional Photos</span><span class="ar-only">10 صورة احترافية</span></li>
+          <li><span class="check">✓</span><span class="en-only">5 Edited Videos</span><span class="ar-only">5 فيديوهات مونتاج</span></li>
+          <li><span class="check">✓</span><span class="en-only">Same quality — better price</span><span class="ar-only">نفس الجودة — سعر أفضل</span></li>
+          <li><span class="check">✓</span><span class="en-only">Full content rights</span><span class="ar-only">حقوق كاملة على المحتوى</span></li>
+          <li><span class="check" style="color:#f59e0b; border-color:rgba(245,158,11,0.5); background:rgba(245,158,11,0.1);">⏳</span><span class="en-only" style="color:#f59e0b;">Limited time only</span><span class="ar-only" style="color:#f59e0b;">لوقت محدود فقط</span></li>
+        </ul>
+        <a href="#contact" class="btn-primary" style="display:block; text-align:center; background:linear-gradient(135deg,#78350f,#f59e0b);">
+          <span><span class="en-only">Claim Offer</span><span class="ar-only">احجز العرض</span></span>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="why-grid">
+    <div>
+      <div class="section-label en-only reveal">Why Mix Aura</div>
+      <div class="section-label ar-only reveal">لماذا Mix Aura</div>
+      <h2 class="section-title reveal en-only">Crafted with<br>Purpose & Passion</h2>
+      <h2 class="section-title reveal ar-only">مصنوعة بهدف<br>وشغف حقيقي</h2>
+      <ul class="why-list" style="margin-top:50px;">
+        <li class="why-item reveal">
+          <div class="why-item-icon">🎯</div>
+          <div>
+            <div class="why-item-title en-only">Strategy-First Approach</div>
+            <div class="why-item-title ar-only">نهج استراتيجي أولاً</div>
+            <div class="why-item-desc en-only">Every creative decision is rooted in your business goals and target audience.</div>
+            <div class="why-item-desc ar-only">كل قرار إبداعي مبني على أهدافك التجارية وجمهورك المستهدف.</div>
+          </div>
+        </li>
+        <li class="why-item reveal reveal-delay-1">
+          <div class="why-item-icon">⚡</div>
+          <div>
+            <div class="why-item-title en-only">Fast Turnaround</div>
+            <div class="why-item-title ar-only">تسليم سريع</div>
+            <div class="why-item-desc en-only">We deliver quality without the wait. Your vision realized on time, every time.</div>
+            <div class="why-item-desc ar-only">نقدم الجودة بدون انتظار. رؤيتك تتحقق في الوقت المحدد دائماً.</div>
+          </div>
+        </li>
+        <li class="why-item reveal reveal-delay-2">
+          <div class="why-item-icon">🔮</div>
+          <div>
+            <div class="why-item-title en-only">Full-Service Studio</div>
+            <div class="why-item-title ar-only">استوديو متكامل الخدمات</div>
+            <div class="why-item-desc en-only">From concept to launch — photography, video, design, web, and ads under one roof.</div>
+            <div class="why-item-desc ar-only">من الفكرة للإطلاق — تصوير، فيديو، تصميم، ويب، وإعلانات تحت سقف واحد.</div>
+          </div>
+        </li>
+        <li class="why-item reveal reveal-delay-3">
+          <div class="why-item-icon">💎</div>
+          <div>
+            <div class="why-item-title en-only">Premium Quality</div>
+            <div class="why-item-title ar-only">جودة عالية</div>
+            <div class="why-item-desc en-only">We don't compromise. Every pixel, every frame, every word is crafted to perfection.</div>
+            <div class="why-item-desc ar-only">لا نساوم على الجودة. كل بكسل، كل لقطة، كل كلمة مصنوعة بإتقان.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="why-visual reveal reveal-delay-2">
+      <div class="why-visual-inner">
+        <div class="rotating-ring"></div>
+        <div class="rotating-ring rotating-ring-2"></div>
+        <div class="rotating-ring rotating-ring-3"></div>
+        <div class="center-logo-visual">MIX AURA</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="reveal">
+      <div class="hero-tag en-only" style="margin-bottom:30px;">Ready to work together?</div>
+      <div class="hero-tag ar-only" style="margin-bottom:30px;">مستعد للتعاون؟</div>
+    </div>
+    <h2 class="contact-title reveal en-only">Let's Build Something<br>Extraordinary</h2>
+    <h2 class="contact-title reveal ar-only">لنبني شيئاً<br>استثنائياً معاً</h2>
+    <p class="contact-sub reveal en-only">Take the first step toward a brand presence that demands attention. Reach out and let's create your visual aura.</p>
+    <p class="contact-sub reveal ar-only">اتخذ الخطوة الأولى نحو حضور تجاري يستحق الانتباه. تواصل معنا ولنصنع هويتك البصرية.</p>
+    <div class="contact-buttons reveal reveal-delay-1">
+      <a href="https://wa.me/201020117504" class="btn-outline" style="display:flex; align-items:center; gap:8px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        <span>WhatsApp</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">MIX AURA</div>
+  <div class="footer-copy en-only">© 2025 Mix Aura Creative Studio. All rights reserved.</div>
+  <div class="footer-copy ar-only">© 2025 Mix Aura Creative Studio. جميع الحقوق محفوظة.</div>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+function animCursor() {
+  cursor.style.left = mx+'px'; cursor.style.top = my+'px';
+  rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+  ring.style.left = rx+'px'; ring.style.top = ry+'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a,button,.service-card,.package-card').forEach(el => {
+  el.addEventListener('mouseenter', () => ring.classList.add('expand'));
+  el.addEventListener('mouseleave', () => ring.classList.remove('expand'));
+});
+
+// LANG TOGGLE
+const langBtn = document.getElementById('langBtn');
+langBtn.addEventListener('click', () => {
+  document.body.classList.toggle('ar');
+  const isAr = document.body.classList.contains('ar');
+  document.documentElement.lang = isAr ? 'ar' : 'en';
+  document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+});
+
+// SCROLL REVEAL
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+reveals.forEach(r => obs.observe(r));
+
+// COUNTER ANIMATION
+function animateCounter(el) {
+  const target = parseInt(el.dataset.target);
+  const suffix = el.dataset.target.includes('+') ? '+' : '';
+  let current = 0;
+  const step = target / 60;
+  const timer = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = Math.floor(current).toLocaleString() + suffix;
+    if(current >= target) clearInterval(timer);
+  }, 20);
+}
+const statObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting && !e.target.dataset.animated) {
+      e.target.dataset.animated = '1';
+      animateCounter(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('.stat-num').forEach(n => statObs.observe(n));
+
+// PARTICLES
+const particlesContainer = document.getElementById('particles');
+for(let i=0; i<25; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random()*100 + 'vw';
+  p.style.animationDuration = (6 + Math.random()*12) + 's';
+  p.style.animationDelay = (-Math.random()*20) + 's';
+  p.style.width = p.style.height = (1 + Math.random()*2) + 'px';
+  p.style.opacity = (0.2 + Math.random()*0.6);
+  particlesContainer.appendChild(p);
+}
+
+// SMOOTH NAV
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if(target) { e.preventDefault(); target.scrollIntoView({ behavior:'smooth' }); }
+  });
+});
+
+// PARALLAX HERO
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  document.querySelector('.hero-grid').style.transform = `translateY(${y*0.3}px)`;
+  document.querySelectorAll('.orb').forEach((o,i) => {
+    o.style.transform = `translateY(${y*(0.1*(i+1))}px)`;
+  });
+});
+</script>
+</body>
+</html>
